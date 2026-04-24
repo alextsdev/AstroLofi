@@ -1,11 +1,57 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
+import ThemeSelector from "../components/ThemeSelector.astro";
+import Player from "../components/Player.astro";
+import FullscreenButton from "../components/FullscreenButton.astro";
+import { themes } from "../data/themes";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const defaultTheme = "rain";
+const theme = themes[defaultTheme];
 ---
 
-<Layout>
-	<Welcome />
+<Layout theme={theme}>
+	<ThemeSelector currentTheme={defaultTheme} />
+
+	<div class="branding">
+		<h1>AstroLofi</h1>
+		<p>Chill & Focus with Cosmic Beats</p>
+	</div>
+
+	<Player playlist={theme.music} />
+
+	<FullscreenButton />
 </Layout>
+
+<style>
+	.branding {
+		position: fixed;
+		top: 30px;
+		left: 30px;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+	}
+
+	h1 {
+		margin: 0;
+		font-size: 38px;
+		font-weight: 900;
+		letter-spacing: -1.5px;
+		background: linear-gradient(to right, #fff, #c084fc);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		line-height: 1;
+	}
+
+	p {
+		margin: 0;
+		font-size: 13px;
+		font-weight: 500;
+		opacity: 0.8;
+		letter-spacing: 1px;
+		text-transform: uppercase;
+		color: #e879f9;
+	}
+</style>

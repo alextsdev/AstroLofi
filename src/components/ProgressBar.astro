@@ -1,0 +1,89 @@
+<style>
+  .progress-container {
+    margin-top: 10px;
+    width: 100%;
+  }
+
+  .bar {
+    height: 4px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .fill {
+    height: 100%;
+    width: 0%;
+    background: white;
+    transition: width 0.2s linear;
+  }
+
+  .time {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+</style>
+
+<div class="progress-container">
+  <div class="bar" id="bar">
+    <div class="fill" id="fill"></div>
+  </div>
+
+  <div class="time">
+    <span id="current">0:00</span>
+    <span id="duration">0:00</span>
+  </div>
+</div>
+
+<script>
+  let player: any;
+
+  function formatTime(seconds: number) {
+    if (isNaN(seconds) || seconds === undefined) return "0:00";
+    const min = Math.floor(seconds / 60);
+    const sec = Math.floor(seconds % 60);
+    return `${min}:${sec.toString().padStart(2, "0")}`;
+  }
+
+  function initProgress(p: any) {
+    player = p;
+
+    const fill = document.getElementById("fill");
+    const currentEl = document.getElementById("current");
+    const durationEl = document.getElementById("duration");
+    const bar = document.getElementById("bar");
+
+    setInterval(() => {
+      if (!player || !player.getCurrentTime) return;
+
+      const current = player.getCurrentTime();
+      const duration = player.getDuration();
+
+      if (!duration) return;
+
+      const percent = (current / duration) * 100;
+
+      if (fill) fill.style.width = `${percent}%`;
+      if (currentEl) currentEl.textContent = formatTime(current);
+      if (durationEl) durationEl.textContent = formatTime(duration);
+    }, 1000);
+
+    if (bar) {
+      bar.addEventListener("click", (e: MouseEvent) => {
+        if (!player || !player.getDuration) return;
+        const rect = bar.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const percent = clickX / rect.width;
+        const duration = player.getDuration();
+        player.seekTo(duration * percent, true);
+      });
+    }
+  }
+
+  (window as any).initProgress = initProgress;
+</script>

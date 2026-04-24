@@ -1,23 +1,92 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+---
+import Background from "../components/Background.astro";
+
+const { theme } = Astro.props;
+---
+
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>AstroLofi - Focus • Chill • Flow</title>
+    <meta name="description" content="AstroLofi - Reproductor de música Lofi inmersivo con fondos dinámicos y minimalistas." />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AstroLofi - Focus • Chill • Flow" />
+    <meta property="og:description" content="Tu espacio Lofi minimalista para concentrarte y relajarte." />
+    <meta property="og:image" content="/images/astrolofi-logo.png" />
+
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:title" content="AstroLofi - Focus • Chill • Flow" />
+    <meta property="twitter:description" content="Tu espacio Lofi minimalista para concentrarte y relajarte." />
+    <meta property="twitter:image" content="/images/astrolofi-logo.png" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/images/astrolofi-favicon.svg"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=JetBrains+Mono:wght@100..800&display=swap" rel="stylesheet">
+  </head>
+
+  <body>
+    <Background theme={theme} />
+
+    <main class="content">
+      <slot />
+    </main>
+  </body>
 </html>
 
+<script>
+  let idleTimer: any;
+  const IDLE_TIME = 3000;
+
+  function resetIdleTimer() {
+    document.body.classList.remove("idle");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      document.body.classList.add("idle");
+    }, IDLE_TIME);
+  }
+
+  document.addEventListener("mousemove", resetIdleTimer);
+  document.addEventListener("mousedown", resetIdleTimer);
+  document.addEventListener("keydown", resetIdleTimer);
+  document.addEventListener("touchstart", resetIdleTimer);
+  document.addEventListener("mouseleave", () => {
+    clearTimeout(idleTimer);
+    document.body.classList.add("idle");
+  });
+
+  resetIdleTimer();
+</script>
+
 <style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+  body {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    overflow: hidden;
+    color: white;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body.idle {
+    cursor: none;
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    width: 100vw;
+    transition: opacity 0.5s ease;
+  }
+
+  body.idle .content {
+    opacity: 0;
+    pointer-events: none;
+  }
 </style>

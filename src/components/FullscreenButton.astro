@@ -1,0 +1,168 @@
+---
+
+---
+
+<style>
+  .right-controls {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    z-index: 50;
+  }
+
+  .control-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    cursor: pointer;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    transition:
+      background 0.2s,
+      transform 0.2s;
+  }
+
+  .control-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+  }
+
+  .control-btn.active {
+    background: rgba(255, 255, 255, 0.3);
+    color: #a78bfa;
+  }
+</style>
+
+<div class="right-controls">
+  <button
+    id="toggle-video"
+    class="control-btn active"
+    title="Toggle Video Background"
+  >
+    <svg
+      id="icon-video-on"
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      ><polygon points="23 7 16 12 23 17 23 7"></polygon><rect
+        x="1"
+        y="5"
+        width="15"
+        height="14"
+        rx="2"
+        ry="2"></rect></svg
+    >
+    <svg
+      id="icon-video-off"
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      style="display: none;"
+      ><path
+        d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"
+      ></path><line x1="1" y1="1" x2="23" y2="23"></line></svg
+    >
+  </button>
+
+  <button
+    id="fullscreen-toggle"
+    class="control-btn"
+    aria-label="Toggle Fullscreen"
+  >
+    <span id="fs-icon" style="display:flex;">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        ><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path
+          d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"
+        ></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg
+      >
+    </span>
+  </button>
+</div>
+
+<script>
+  const btn = document.getElementById("fullscreen-toggle");
+  const iconContainer = document.getElementById("fs-icon");
+
+  const maximizeIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`;
+  const minimizeIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>`;
+
+  function updateIcon() {
+    if (!iconContainer) return;
+    if (!document.fullscreenElement) {
+      iconContainer.innerHTML = maximizeIcon;
+    } else {
+      iconContainer.innerHTML = minimizeIcon;
+    }
+  }
+
+  if (btn) {
+    btn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch((err) => {
+          console.error(
+            `Error attempting to enable fullscreen: ${err.message}`,
+          );
+        });
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    });
+  }
+
+  document.addEventListener("fullscreenchange", updateIcon);
+
+  const toggleVideoBtn = document.getElementById("toggle-video");
+  const iconVideoOn = document.getElementById("icon-video-on");
+  const iconVideoOff = document.getElementById("icon-video-off");
+  let isVideoEnabled = true;
+
+  if (toggleVideoBtn) {
+    toggleVideoBtn.addEventListener("click", () => {
+      isVideoEnabled = !isVideoEnabled;
+      if (iconVideoOn && iconVideoOff) {
+        iconVideoOn.style.display = isVideoEnabled ? "block" : "none";
+        iconVideoOff.style.display = isVideoEnabled ? "none" : "block";
+      }
+      if (isVideoEnabled) {
+        toggleVideoBtn.classList.add("active");
+      } else {
+        toggleVideoBtn.classList.remove("active");
+      }
+      window.dispatchEvent(
+        new CustomEvent("video-enabled-toggled", {
+          detail: { enabled: isVideoEnabled },
+        }),
+      );
+    });
+  }
+</script>

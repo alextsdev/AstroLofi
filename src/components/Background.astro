@@ -1,0 +1,127 @@
+---
+const { theme } = Astro.props;
+const videoUrl = theme.background
+    .replace("/images/", "/videos/")
+    .replace(/\.(jpg|png|jpeg)$/, ".mp4");
+---
+
+<style>
+    .background {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        z-index: -3;
+        transition: opacity 0.6s ease;
+    }
+
+    .bg-video {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: -2;
+        transition: opacity 0.6s ease;
+    }
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: -1;
+    }
+</style>
+
+<div
+    class="background"
+    id="app-background"
+    style={`background-image: url(${theme.background})`}
+>
+</div>
+
+<video id="app-video-bg" class="bg-video" autoplay loop muted playsinline>
+    <source src={videoUrl} type="video/mp4" />
+</video>
+
+<div class="overlay"></div>
+
+<script>
+    import { themes } from "../data/themes.js";
+
+    const videoElement = document.getElementById(
+        "app-video-bg",
+    ) as HTMLVideoElement;
+
+    if (videoElement) {
+        let isMusicPlaying = false;
+        let isVideoEnabled = true;
+        let loadingTimeout: any;
+
+        const savedThemeKey = localStorage.getItem("theme");
+        if (savedThemeKey && themes[savedThemeKey as keyof typeof themes]) {
+            const initialTheme = themes[savedThemeKey as keyof typeof themes];
+            const bg = document.getElementById("app-background");
+            if (bg) bg.style.backgroundImage = `url(${initialTheme.background})`;
+        }
+
+        function updateVideoState() {
+            clearTimeout(loadingTimeout);
+            if (isVideoEnabled && isMusicPlaying) {
+                videoElement.style.opacity = "1";
+                const playPromise = videoElement.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => {});
+                }
+            } else {
+                videoElement.style.opacity = "0";
+                videoElement.pause();
+            }
+        }
+
+        videoElement.style.opacity = "0";
+
+        videoElement.addEventListener(
+            "error",
+            () => {
+                clearTimeout(loadingTimeout);
+                videoElement.style.opacity = "0";
+            },
+            true,
+        );
+
+        videoElement.addEventListener("loadstart", () => {
+            clearTimeout(loadingTimeout);
+            loadingTimeout = setTimeout(() => {
+                if (videoElement.readyState < 3 && isVideoEnabled) {
+                    videoElement.style.opacity = "0";
+                }
+            }, 2500);
+        });
+
+        videoElement.addEventListener("playing", () => {
+            clearTimeout(loadingTimeout);
+            if (isVideoEnabled && isMusicPlaying) {
+                videoElement.style.opacity = "1";
+            }
+        });
+
+        window.addEventListener("theme-changed", () => {
+            updateVideoState();
+        });
+
+        window.addEventListener("music-state-changed", (e: Event) => {
+            const customEvent = e as CustomEvent;
+            isMusicPlaying = customEvent.detail.playing;
+            updateVideoState();
+        });
+
+        window.addEventListener("video-enabled-toggled", (e: Event) => {
+            const customEvent = e as CustomEvent;
+            isVideoEnabled = customEvent.detail.enabled;
+            updateVideoState();
+        });
+    }
+</script>

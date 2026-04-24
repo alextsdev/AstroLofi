@@ -1,0 +1,110 @@
+---
+import { themes } from "../data/themes";
+
+const { currentTheme } = Astro.props;
+---
+
+<style>
+    .selector {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        display: flex;
+        gap: 10px;
+        z-index: 10;
+    }
+
+    button {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-family: 'Outfit', sans-serif;
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    button:hover {
+        transform: scale(1.05);
+    }
+
+    button.active {
+        background: rgba(255, 255, 255, 0.3);
+    }
+</style>
+
+<div class="selector">
+    {
+        Object.entries(themes).map(([key, theme]) => (
+            <button
+                class={currentTheme === key ? "active" : ""}
+                data-theme={key}
+            >
+                {theme.name}
+            </button>
+        ))
+    }
+</div>
+
+<script>
+    import { themes } from "../data/themes.js";
+
+    const buttons = document.querySelectorAll("button[data-theme]");
+
+    function applyTheme(themeKey: string) {
+        const theme = themes[themeKey as keyof typeof themes];
+        if (!theme) return;
+
+        const bg = document.getElementById("app-background");
+        if (bg) {
+            bg.style.backgroundImage = `url(${theme.background})`;
+        }
+
+        const video = document.getElementById(
+            "app-video-bg",
+        ) as HTMLVideoElement;
+        if (video) {
+            const videoUrl = theme.background
+                .replace("/images/", "/videos/")
+                .replace(/\.(jpg|png|jpeg)$/, ".mp4");
+            video.src = videoUrl;
+            video.load();
+            const playPromise = video.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {});
+            }
+        }
+
+        buttons.forEach((btn) => {
+            if (btn.getAttribute("data-theme") === themeKey) {
+                btn.classList.add("active");
+            } else {
+                btn.classList.remove("active");
+            }
+        });
+
+        window.dispatchEvent(
+            new CustomEvent("theme-changed", { detail: theme }),
+        );
+
+        localStorage.setItem("theme", themeKey);
+    }
+
+    setTimeout(() => {
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme && themes[savedTheme as keyof typeof themes]) {
+            applyTheme(savedTheme);
+        }
+    }, 0);
+
+    buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const themeKey = btn.getAttribute("data-theme");
+            if (themeKey) applyTheme(themeKey);
+        });
+    });
+</script>
